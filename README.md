@@ -29,19 +29,21 @@ Mọi lần sửa điểm hợp lệ đều bắt buộc có lý do và được
 
 ```
 NhomXX_DT22/
-├── src/
-│   ├── 01_schema.sql          -- 8 bảng, ràng buộc, cột sinh diem_tk
-│   ├── 02_data.sql            -- dữ liệu mẫu
-│   ├── 03_queries_views.sql   -- 6 truy vấn, 1 VIEW, 1 MATERIALIZED VIEW
-│   ├── 04_procedures.sql      -- thủ tục
-│   ├── 05_functions.sql       -- hàm
-│   ├── 06_triggers.sql        -- hàm trigger và trigger
-│   ├── 07_tests.sql           -- ca kiểm thử
-│   └── README.md
 ├── backup/
-│   └── dt22.backup            -- pg_dump -Fc
-└── docs/
-    └── BaoCao.pdf
+│   └── quan_ly_sinh_vien_dt22.dump      # Tệp sao lưu tạo bằng pg_dump -Fc
+├── docs/
+│   ├── BaoCao_NhomXX_DT22.pdf           # Báo cáo cuối kỳ (20–35 trang + phụ lục)
+│   ├── Slide_ThuyetTrinh_DT22.pptx      # Slide trình bày (10 phút thuyết trình + 5 phút demo)
+│   └── NhatKy_LamViecNhom.pdf           # Bảng phân công & lịch sử commit Git hàng tuần
+├── src/
+│   ├── 01_schema.sql                    # Tạo 8 bảng, PK, FK, CHECK, cột sinh diem_tk
+│   ├── 02_data.sql                      # Dữ liệu mẫu (danh mục >= 20 dòng, bảng diem >= 200 dòng)
+│   ├── 03_queries_views.sql             # 6 truy vấn nghiệp vụ + 1 VIEW + 1 MATERIALIZED VIEW
+│   ├── 04_procedures.sql                # 3 PROCEDURE (khóa sổ, phúc khảo mở khóa, cập nhật lô)
+│   ├── 05_functions.sql                 # 3 FUNCTION (IMMUTABLE, STABLE, VOLATILE)
+│   ├── 06_triggers.sql                  # 3 TRIGGER (BEFORE/AFTER, INSERT/UPDATE/DELETE)
+│   └── 07_tests.sql                     # Kịch bản kiểm thử tự động (ca hợp lệ & ca vi phạm)
+└── README.md                            # Hướng dẫn cài đặt, chạy tuần tự và sao lưu/phục hồi
 ```
 
 ## 5. Hướng dẫn chạy
