@@ -28,22 +28,22 @@ Mọi lần sửa điểm hợp lệ đều bắt buộc có lý do và được
 ## 4. Cấu trúc thư mục
 
 ```
-NhomXX_DT22/
+Nhom3_DT22/
 ├── backup/
-│   └── quan_ly_sinh_vien_dt22.dump      # Tệp sao lưu tạo bằng pg_dump -Fc
+│   └── quan_ly_sinh_vien_dt22.dump      
 ├── docs/
-│   ├── BaoCao_NhomXX_DT22.pdf           # Báo cáo cuối kỳ (20–35 trang + phụ lục)
-│   ├── Slide_ThuyetTrinh_DT22.pptx      # Slide trình bày (10 phút thuyết trình + 5 phút demo)
-│   └── NhatKy_LamViecNhom.pdf           # Bảng phân công & lịch sử commit Git hàng tuần
+│   ├── BaoCao_NhomXX_DT22.pdf          
+│   ├── Slide_ThuyetTrinh_DT22.pptx     
+│   └── NhatKy_LamViecNhom.pdf        
 ├── src/
-│   ├── 01_schema.sql                    # Tạo 8 bảng, PK, FK, CHECK, cột sinh diem_tk
-│   ├── 02_data.sql                      # Dữ liệu mẫu (danh mục >= 20 dòng, bảng diem >= 200 dòng)
-│   ├── 03_queries_views.sql             # 6 truy vấn nghiệp vụ + 1 VIEW + 1 MATERIALIZED VIEW
-│   ├── 04_procedures.sql                # 3 PROCEDURE (khóa sổ, phúc khảo mở khóa, cập nhật lô)
-│   ├── 05_functions.sql                 # 3 FUNCTION (IMMUTABLE, STABLE, VOLATILE)
-│   ├── 06_triggers.sql                  # 3 TRIGGER (BEFORE/AFTER, INSERT/UPDATE/DELETE)
-│   └── 07_tests.sql                     # Kịch bản kiểm thử tự động (ca hợp lệ & ca vi phạm)
-└── README.md                            # Hướng dẫn cài đặt, chạy tuần tự và sao lưu/phục hồi
+│   ├── 01_schema.sql                    
+│   ├── 02_data.sql                     
+│   ├── 03_queries_views.sql             
+│   ├── 04_procedures.sql                
+│   ├── 05_functions.sql                
+│   ├── 06_triggers.sql                  
+│   └── 07_tests.sql                    
+└── README.md
 ```
 
 ## 5. Hướng dẫn chạy
