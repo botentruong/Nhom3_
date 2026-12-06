@@ -1,64 +1,109 @@
+\set ON_ERROR_STOP on
+SET search_path TO quan_ly_sinh_vien, public;
 
-SELECT setseed(0.42);
+INSERT INTO khoa (ma_khoa, ten_khoa, email) VALUES
+('K01', 'Khoa Toán - Tin', 'toantin@ued.udn.vn'),
+('K02', 'Khoa Tin học', 'tinhoc@ued.udn.vn'),
+('K03', 'Khoa Vật lý', 'vatly@ued.udn.vn'),
+('K04', 'Khoa Hóa học', 'hoahoc@ued.udn.vn'),
+('K05', 'Khoa Sinh - Môi trường', 'sinhmoitruong@ued.udn.vn'),
+('K06', 'Khoa Ngữ văn', 'nguvan@ued.udn.vn'),
+('K07', 'Khoa Lịch sử', 'lichsu@ued.udn.vn'),
+('K08', 'Khoa Địa lý', 'dialy@ued.udn.vn'),
+('K09', 'Khoa Giáo dục chính trị', 'gdct@ued.udn.vn'),
+('K10', 'Khoa Tâm lý - Giáo dục', 'tamlygiaoduc@ued.udn.vn'),
+('K11', 'Khoa Giáo dục tiểu học', 'tieuhoc@ued.udn.vn'),
+('K12', 'Khoa Giáo dục mầm non', 'mamnon@ued.udn.vn'),
+('K13', 'Khoa Giáo dục thể chất', 'thechat@ued.udn.vn'),
+('K14', 'Khoa Ngoại ngữ', 'ngoaingu@ued.udn.vn'),
+('K15', 'Khoa Nghệ thuật', 'nghethuat@ued.udn.vn'),
+('K16', 'Khoa Quản lý giáo dục', 'qlgd@ued.udn.vn'),
+('K17', 'Khoa Công nghệ giáo dục', 'cngd@ued.udn.vn'),
+('K18', 'Khoa Khoa học dữ liệu', 'khocdulieu@ued.udn.vn'),
+('K19', 'Khoa Giáo dục đặc biệt', 'gddb@ued.udn.vn'),
+('K20', 'Khoa Giáo dục quốc phòng', 'gdqp@ued.udn.vn');
 
-INSERT INTO khoa(ma_khoa, ten_khoa) VALUES
- ('CNTT','Công nghệ thông tin'),('KT','Kinh tế'),('NN','Ngoại ngữ'),
- ('DL','Du lịch'),('QTKD','Quản trị kinh doanh');
+INSERT INTO lop (ma_lop, ten_lop, khoa_id, nien_khoa)
+SELECT '24CNTT' || lpad(g::text, 2, '0'),
+       'Công nghệ thông tin ' || g,
+       ((g - 1) % 4) + 1,
+       '2024-2028'
+FROM generate_series(1, 24) AS g;
 
-INSERT INTO lop(ma_lop, ten_lop, ma_khoa) VALUES
- ('CNTT01','K24-CNTT1','CNTT'),('CNTT02','K24-CNTT2','CNTT'),
- ('KT01','K24-KT1','KT'),('KT02','K24-KT2','QTKD'),
- ('NN01','K24-NN1','NN'),('DL01','K24-DL1','DL');
+INSERT INTO sinh_vien (ma_sinh_vien, ho_ten, ngay_sinh, email, lop_id)
+SELECT 'SV' || lpad(g::text, 3, '0'),
+       'Sinh viên minh họa ' || lpad(g::text, 3, '0'),
+       date '2005-01-01' + ((g * 17) % 700),
+       'sv' || lpad(g::text, 3, '0') || '@sv.ued.udn.vn',
+       ((g - 1) % 24) + 1
+FROM generate_series(1, 80) AS g;
 
-INSERT INTO giang_vien(ma_gv, ho_ten, ma_khoa) VALUES
- ('GV01','Nguyễn Văn Hùng','CNTT'),('GV02','Trần Thị Mai','CNTT'),
- ('GV03','Lê Quốc Bảo','KT'),('GV04','Phạm Ngọc Lan','NN'),
- ('GV05','Võ Minh Tuấn','DL'),('GV06','Đặng Thị Hoa','QTKD');
-INSERT INTO mon_hoc(ma_mon, ten_mon, so_tin_chi) VALUES
- ('MH01','Nhập môn lập trình',3),('MH02','Cấu trúc dữ liệu',3),
- ('MH03','Cơ sở dữ liệu',3),('MH04','Hệ quản trị CSDL',3),
- ('MH05','Mạng máy tính',3),('MH06','Hệ điều hành',3),
- ('MH07','Toán rời rạc',3),('MH08','Giải tích',4),
- ('MH09','Đại số tuyến tính',3),('MH10','Xác suất thống kê',3),
- ('MH11','Kinh tế vi mô',3),('MH12','Kinh tế vĩ mô',3),
- ('MH13','Nguyên lý kế toán',3),('MH14','Marketing căn bản',2),
- ('MH15','Tiếng Anh 1',3),('MH16','Tiếng Anh 2',3),
- ('MH17','Pháp luật đại cương',2),('MH18','Triết học Mác-Lênin',3),
- ('MH19','Kỹ năng giao tiếp',2),('MH20','Lập trình web',3);
+INSERT INTO giang_vien (ma_giang_vien, ho_ten, email, khoa_id)
+SELECT 'GV' || lpad(g::text, 3, '0'),
+       'Giảng viên minh họa ' || lpad(g::text, 3, '0'),
+       'gv' || lpad(g::text, 3, '0') || '@ued.udn.vn',
+       ((g - 1) % 20) + 1
+FROM generate_series(1, 30) AS g;
 
-INSERT INTO hoc_ky(ma_hk, ten_hk, nam_hoc, da_khoa_so) VALUES
- (1,'Học kỳ 1','2024-2025',false),(2,'Học kỳ 2','2024-2025',false),
- (3,'Học kỳ 1','2025-2026',false),(4,'Học kỳ 2','2025-2026',false);
+INSERT INTO hoc_ky (ma_hoc_ky, ten_hoc_ky, ngay_bat_dau, ngay_ket_thuc) VALUES
+('HK1-2026', 'Học kỳ 1 năm học 2025-2026', date '2026-01-05', date '2026-05-30'),
+('HK2-2026', 'Học kỳ 2 năm học 2025-2026', date '2026-06-15', date '2026-10-30'),
+('HK1-2027', 'Học kỳ 1 năm học 2026-2027', date '2027-01-04', date '2027-05-29'),
+('HK2-2027', 'Học kỳ 2 năm học 2026-2027', date '2027-06-14', date '2027-10-29');
 
-INSERT INTO sinh_vien(ma_sv, ho_ten, ngay_sinh, ma_lop)
-SELECT 'SV' || lpad(i::text,3,'0'),
-       (ARRAY['Nguyễn','Trần','Lê','Phạm','Huỳnh','Võ','Đặng','Bùi'])[1 + i % 8] || ' ' ||
-       (ARRAY['Văn','Thị','Minh','Quốc','Ngọc'])[1 + i % 5] || ' ' ||
-       (ARRAY['An','Bình','Châu','Dũng','Hà','Khoa','Linh','Nam'])[1 + (i*3) % 8],
-       DATE '2005-01-01' + (i*37 % 700),
-       (ARRAY['CNTT01','CNTT02','KT01','KT02','NN01','DL01'])[1 + i % 6]
-FROM generate_series(1,40) AS i;
+INSERT INTO hoc_phan (ma_hoc_phan, ten_hoc_phan, so_tin_chi, khoa_id)
+SELECT 'HP' || lpad(g::text, 3, '0'),
+       CASE g
+           WHEN 1 THEN 'Hệ quản trị cơ sở dữ liệu'
+           WHEN 2 THEN 'Cơ sở dữ liệu'
+           WHEN 3 THEN 'Lập trình hướng đối tượng'
+           WHEN 4 THEN 'Cấu trúc dữ liệu và giải thuật'
+           WHEN 5 THEN 'Mạng máy tính'
+           ELSE 'Học phần minh họa ' || lpad(g::text, 2, '0')
+       END,
+       ((g - 1) % 4) + 2,
+       ((g - 1) % 20) + 1
+FROM generate_series(1, 30) AS g;
 
+INSERT INTO lop_hoc_phan
+    (ma_lop_hoc_phan, hoc_phan_id, hoc_ky_id, giang_vien_id, si_so_toi_da)
+SELECT 'LHP-HK1-' || lpad(g::text, 2, '0'),
+       ((g - 1) % 20) + 1,
+       1,
+       ((g - 1) % 30) + 1,
+       45
+FROM generate_series(1, 20) AS g
+UNION ALL
+SELECT 'LHP-HK2-' || lpad(g::text, 2, '0'),
+       ((g + 9) % 30) + 1,
+       2,
+       ((g + 9) % 30) + 1,
+       40
+FROM generate_series(1, 10) AS g;
 
-INSERT INTO diem(ma_sv, ma_mon, ma_hk, diem_qt, diem_gk, diem_ck, lan_hoc)
-SELECT 'SV' || lpad(s::text,3,'0'),
-       'MH' || lpad((((s*3 + k*7) % 20) + 1)::text, 2, '0'),
-       ((k-1) / 2) + 1,
-       round((1 + random()*9)::numeric, 1),
-       round((1 + random()*9)::numeric, 1),
-       round((1 + random()*9)::numeric, 1),
-       1
-FROM generate_series(1,40) AS s, generate_series(1,6) AS k;
+-- 60 sinh viên x 4 lớp học phần = 240 đăng ký giao dịch.
+INSERT INTO dang_ky_hoc (sinh_vien_id, lop_hoc_phan_id, ngay_dang_ky, trang_thai)
+SELECT s,
+       ((s + k * 5 - 1) % 20) + 1,
+       date '2026-01-02' + ((s + k) % 3),
+       'HOAN_THANH'
+FROM generate_series(1, 60) AS s
+CROSS JOIN generate_series(0, 3) AS k;
 
+-- 240 bảng điểm; diem_tk được PostgreSQL sinh tự động từ ba cột thành phần.
+INSERT INTO bang_diem_hoc_ky
+    (dang_ky_id, diem_chuyen_can, diem_giua_ky, diem_cuoi_ky)
+SELECT dk.dang_ky_id,
+       round((5.0 + ((dk.dang_ky_id * 7) % 51) / 10.0)::numeric, 1),
+       round((4.0 + ((dk.dang_ky_id * 11) % 61) / 10.0)::numeric, 1),
+       round((3.5 + ((dk.dang_ky_id * 13) % 66) / 10.0)::numeric, 1)
+FROM dang_ky_hoc AS dk
+ORDER BY dk.dang_ky_id;
 
-INSERT INTO diem(ma_sv, ma_mon, ma_hk, diem_qt, diem_gk, diem_ck, lan_hoc)
-SELECT ma_sv, ma_mon, 4,
-       round((5 + random()*4)::numeric, 1),
-       round((5 + random()*4)::numeric, 1),
-       round((5 + random()*4)::numeric, 1),
-       2
-FROM diem
-WHERE diem_tk < 4 AND lan_hoc = 1;
+ANALYZE;
 
+SELECT 'khoa' AS bang, count(*) AS so_dong FROM khoa
+UNION ALL SELECT 'sinh_vien', count(*) FROM sinh_vien
+UNION ALL SELECT 'dang_ky_hoc', count(*) FROM dang_ky_hoc
+UNION ALL SELECT 'bang_diem_hoc_ky', count(*) FROM bang_diem_hoc_ky;
 
--- SELECT (SELECT count(*) FROM mon_hoc) mon, (SELECT count(*) FROM sinh_vien) sv, (SELECT count(*) FROM diem) diem;
