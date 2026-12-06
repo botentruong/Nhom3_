@@ -22,7 +22,6 @@ BEGIN
 END;
 $$;
 
--- Tác giả: Nguyễn Thanh Nguyên
 CREATE OR REPLACE FUNCTION fn_tinh_gpa_hoc_ky(
     p_sinh_vien_id integer,
     p_hoc_ky_id integer
@@ -66,7 +65,6 @@ BEGIN
 END;
 $$;
 
--- Tác giả: Hoàng Hải Anh
 CREATE OR REPLACE FUNCTION fn_bang_diem_sinh_vien(
     p_sinh_vien_id integer,
     p_hoc_ky_id integer DEFAULT NULL
