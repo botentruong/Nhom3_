@@ -287,3 +287,4 @@ SELECT 'Hoàn thành 07_tests.sql' AS ket_luan,
        clock_timestamp() AS thoi_diem,
        current_setting('server_version') AS postgresql_version;
 
+
