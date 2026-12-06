@@ -1,7 +1,6 @@
 \set ON_ERROR_STOP on
 SET search_path TO quan_ly_sinh_vien, public;
 
--- Tác giả: Nguyễn Thanh Nguyên
 CREATE OR REPLACE FUNCTION trg_fn_guard_bang_diem()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -66,7 +65,6 @@ BEGIN
 END;
 $$;
 
--- Tác giả: Nguyễn Thanh Nguyên
 CREATE TRIGGER trg_guard_bang_diem
 BEFORE UPDATE OR DELETE ON bang_diem_hoc_ky
 FOR EACH ROW
@@ -111,13 +109,11 @@ BEGIN
 END;
 $$;
 
--- Tác giả: Nguyễn Hữu Trường
 CREATE TRIGGER trg_audit_bang_diem
 AFTER INSERT OR UPDATE OR DELETE ON bang_diem_hoc_ky
 FOR EACH ROW
 EXECUTE FUNCTION trg_fn_audit_bang_diem();
 
--- Tác giả: Lê Anh Hảo
 CREATE OR REPLACE FUNCTION trg_fn_validate_yeu_cau_phuc_khao()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -163,7 +159,6 @@ BEGIN
 END;
 $$;
 
--- Tác giả: Lê Anh Hảo
 CREATE TRIGGER trg_validate_yeu_cau_phuc_khao
 BEFORE INSERT OR UPDATE ON yeu_cau_phuc_khao
 FOR EACH ROW
