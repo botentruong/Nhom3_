@@ -1,115 +1,78 @@
-# DT22 - Khóa sổ điểm và nhật ký sửa điểm
+# Nhóm 03 - DT22: Khóa sổ điểm và nhật ký sửa điểm
 
-**Môn:** Hệ quản trị CSDL (31241283)
-**Nhóm:** 3 - **Đề tài:** 22
-**Môi trường:** PostgreSQL 18
+## Thành viên và tác giả chính
 
-## 1. Thành viên
+- Nguyễn Thanh Nguyên (3120224103): thiết kế khóa sổ, `sp_khoa_so_hoc_ky`, trigger bảo vệ bảng điểm.
+- Lê Anh Hảo (3120224051): luồng mở đợt và kiểm soát yêu cầu phúc khảo.
+- Hoàng Hải Anh (3120224004): thủ tục sửa điểm phúc khảo và hàm trả bảng điểm.
+- Nguyễn Hữu Trường (3120224166): xếp loại, GPA và trigger nhật ký.
 
-| Họ tên | Phụ trách |
-|---|---|
-| Trường | Lược đồ, thủ tục khóa sổ, trigger chặn sửa/xóa, báo cáo |
-| Nguyên | Trigger nhật ký, thủ tục phúc khảo, hàm tra cứu lịch sử |
-| Hảo | Dữ liệu mẫu, truy vấn, view, hàm quy đổi điểm |
-| Anh | Thủ tục cập nhật theo lô JSONB, trigger chặn mở khóa, kiểm thử, sao lưu |
+Tỷ lệ đóng góp thống nhất: 25% mỗi thành viên.
 
-## 2. Mô tả ngắn
+## Môi trường
 
-Hệ thống quản lý điểm sinh viên có cơ chế khóa sổ học kỳ: sau khi khóa,
-không ai sửa hoặc xóa được điểm trừ khi phúc khảo mở khóa có kiểm soát.
-Mọi lần sửa điểm hợp lệ đều bắt buộc có lý do và được ghi vào nhật ký.
+- PostgreSQL 18.
+- Chạy bằng `psql` hoặc pgAdmin 4.
+- Mã nguồn không yêu cầu extension ngoài PostgreSQL chuẩn.
+- Schema: `quan_ly_sinh_vien`.
 
-## 3. Yêu cầu
 
-- PostgreSQL 18
-- Quyền tạo CSDL (ví dụ tài khoản `postgres`)
-- Chạy các tệp theo đúng thứ tự dưới đây trên **CSDL trống**
-
-## 4. Cấu trúc thư mục
-
-```
-Nhom3_DT22/
-├── backup/
-│   └── quan_ly_sinh_vien_dt22.dump      
-├── docs/
-│   ├── BaoCao_NhomXX_DT22.pdf          
-│   ├── Slide_ThuyetTrinh_DT22.pptx     
-│   └── NhatKy_LamViecNhom.pdf        
-├── src/
-│   ├── 01_schema.sql                    
-│   ├── 02_data.sql                     
-│   ├── 03_queries_views.sql             
-│   ├── 04_procedures.sql                
-│   ├── 05_functions.sql                
-│   ├── 06_triggers.sql                  
-│   └── 07_tests.sql                    
-└── README.md
-```
-
-## 5. Hướng dẫn chạy
-
-**Bước 1. Tạo CSDL trống**
+## Thứ tự chạy bắt buộc trên CSDL trống
 
 ```bash
-createdb -U postgres db_dt22
+createdb nhom03_dt22
+psql -v ON_ERROR_STOP=1 -d nhom03_dt22 -f 01_schema.sql
+psql -v ON_ERROR_STOP=1 -d nhom03_dt22 -f 02_data.sql
+psql -v ON_ERROR_STOP=1 -d nhom03_dt22 -f 03_queries_views.sql
+psql -v ON_ERROR_STOP=1 -d nhom03_dt22 -f 04_procedures.sql
+psql -v ON_ERROR_STOP=1 -d nhom03_dt22 -f 05_functions.sql
+psql -v ON_ERROR_STOP=1 -d nhom03_dt22 -f 06_triggers.sql
+psql -v ON_ERROR_STOP=1 -d nhom03_dt22 -f 07_tests.sql
 ```
 
-**Bước 2. Chạy lần lượt các tệp**
+Không chạy đảo thứ tự vì view, procedure, function và trigger phụ thuộc schema/dữ liệu đã tạo trước đó.
+
+## Logic trọng tâm DT22
+
+1. `sp_khoa_so_hoc_ky` chỉ khóa khi mọi đăng ký hợp lệ đã có điểm.
+2. `trg_guard_bang_diem` là trigger `BEFORE UPDATE OR DELETE`:
+   - mọi sửa điểm phải có lý do;
+   - sau khóa sổ chỉ cho `UPDATE` khi có yêu cầu phúc khảo đã duyệt trong đợt đang mở;
+   - không cho `DELETE` sau khóa sổ.
+3. `sp_cap_nhat_diem_phuc_khao` đặt ngữ cảnh người sửa/lý do bằng GUC cục bộ rồi cập nhật trong một giao dịch.
+4. `trg_audit_bang_diem` chạy `AFTER INSERT OR UPDATE OR DELETE`, lưu ảnh JSONB trước/sau, người thực hiện, lý do, thời điểm và mã giao dịch.
+5. `diem_tk` là cột `GENERATED ALWAYS AS ... STORED`. Procedure chỉ sửa ba điểm thành phần; PostgreSQL tính lại `diem_tk`; AFTER trigger ghi được cả giá trị tổng kết cũ và mới.
+
+## Dữ liệu và đối tượng tối thiểu đã đáp ứng
+
+- 12 bảng, có PK, FK, NOT NULL, UNIQUE và CHECK.
+- 20 dòng bảng danh mục `khoa`.
+- 240 dòng `dang_ky_hoc` và 240 dòng `bang_diem_hoc_ky` trước kiểm thử.
+- 8 truy vấn nghiệp vụ, gồm JOIN, truy vấn lồng, GROUP BY/HAVING, phép tập hợp, CTE và hàm cửa sổ.
+- 2 view và 1 materialized view.
+- 3 procedure, 3 function người dùng, 3 trigger.
+- `07_tests.sql` có ca hợp lệ và ca vi phạm cho từng procedure, function và trigger; script in trực tiếp lệnh, kết quả mong đợi và kết quả thực tế.
+
+## Sao lưu và phục hồi
+
+Tạo backup custom format:
 
 ```bash
-psql -U postgres -d db_dt22 -f src/01_schema.sql
-psql -U postgres -d db_dt22 -f src/02_data.sql
-psql -U postgres -d db_dt22 -f src/03_queries_views.sql
-psql -U postgres -d db_dt22 -f src/04_procedures.sql
-psql -U postgres -d db_dt22 -f src/05_functions.sql
-psql -U postgres -d db_dt22 -f src/06_triggers.sql
-psql -U postgres -d db_dt22 -f src/07_tests.sql
+pg_dump -Fc -d nhom03_dt22 -f Nhom03_DT22.backup
 ```
 
-Trong pgAdmin 4: mở Query Tool, nạp từng tệp và chạy theo cùng thứ tự.
-
-**Bước 3. Xem kết quả kiểm thử**
-
-`07_tests.sql` in kết quả từng ca bằng `RAISE NOTICE`
-(ca hợp lệ: PASS, ca vi phạm: lỗi mong đợi được bắt).
-
-## 6. Phục hồi từ bản sao lưu (cách thay thế)
+Phục hồi vào CSDL trống:
 
 ```bash
-createdb -U postgres db_dt22_restore
-pg_restore -U postgres -d db_dt22_restore backup/dt22.backup
+createdb nhom03_dt22_restore
+pg_restore --no-owner --no-privileges -d nhom03_dt22_restore Nhom03_DT22.backup
+psql -d nhom03_dt22_restore -c "SELECT count(*) FROM quan_ly_sinh_vien.bang_diem_hoc_ky;"
 ```
 
-Kiểm tra nhanh:
+## Kịch bản demo 5 phút
 
-```sql
-SELECT count(*) FROM diem;      -- kỳ vọng: [số dòng]
-SELECT count(*) FROM hoc_ky;    -- kỳ vọng: [số dòng]
-```
+1. Nguyễn Thanh Nguyên: kiểm tra học kỳ đang mở và gọi khóa sổ.
+2. Lê Anh Hảo: mở đợt, tạo và duyệt yêu cầu phúc khảo.
+3. Hoàng Hải Anh: gọi procedure sửa điểm; chỉ ra `diem_tk` được tính lại.
+4. Nguyễn Hữu Trường: truy vấn nhật ký trước/sau; thử UPDATE và DELETE trái phép để nhận lỗi.
 
-## 7. Quy ước quan trọng của hệ thống
-
-| Biến phiên | Ý nghĩa | Ai đặt | Ai đọc |
-|---|---|---|---|
-| `app.ly_do` | Lý do sửa điểm | Thủ tục cập nhật điểm | Trigger kiểm tra và ghi nhật ký |
-| `app.cho_phep_mo_khoa` | `'on'` khi phúc khảo được phép mở khóa | Thủ tục phúc khảo | Trigger chặn mở khóa |
-
-Mở khóa học kỳ **chỉ** hợp lệ qua thủ tục phúc khảo. `UPDATE hoc_ky`
-trực tiếp sẽ bị trigger từ chối.
-
-## 8. Danh sách đối tượng chính
-
-| Loại | Tên | Tác giả |
-|---|---|---|
-| Procedure | `sp_khoa_so_hoc_ky` | Trường |
-| Procedure | `sp_phuc_khao_mo_khoa` | Nguyên |
-| Procedure | `sp_cap_nhat_diem_lo` | Anh |
-| Function | [tên hàm] | [tác giả] |
-| Trigger | [tên trigger chặn sửa/xóa] | Trường |
-| Trigger | [tên trigger nhật ký] | Nguyên |
-| Trigger | `trg_chan_mo_khoa_hk` | Anh |
-
-## 9. Lưu ý
-
-- `diem_tk` là cột sinh (GENERATED), không gán trực tiếp trong INSERT/UPDATE.
-- [Ghi thêm lưu ý khác: tài khoản mẫu, dữ liệu mẫu dùng để demo...]
